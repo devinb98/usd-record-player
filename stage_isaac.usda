@@ -1,0 +1,107 @@
+#usda 1.0
+(
+    defaultPrim = "Cell"
+    endTimeCode = 480
+    framesPerSecond = 24
+    metersPerUnit = 1
+    startTimeCode = 1
+    subLayers = [
+        @./stage.usda@
+    ]
+    timeCodesPerSecond = 24
+    upAxis = "Y"
+)
+
+over "Cell"
+{
+    def PhysicsScene "PhysicsScene"
+    {
+        vector3f physics:gravityDirection = (0, -1, 0)
+        float physics:gravityMagnitude = 9.81
+    }
+
+    over "Arm" (
+        prepend apiSchemas = ["PhysxArticulationAPI"]
+    )
+    {
+        custom bool physxArticulation:enabledSelfCollisions = 0
+
+        over "Base"
+        {
+            over "Yoke"
+            {
+                float xformOp:rotateY = 15.945395
+
+                over "UpperArm"
+                {
+                    float xformOp:rotateX = -17.5
+
+                    over "Forearm"
+                    {
+                        float xformOp:rotateX = 102.5
+
+                        over "Gripper"
+                        {
+                            float xformOp:rotateX = -85
+
+                            over "Roll"
+                            {
+                                float xformOp:rotateZ = 0
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        over "Joints"
+        {
+            over "J0_yaw"
+            {
+                float drive:angular:physics:targetPosition = 15.945395
+            }
+
+            over "J1_shoulder"
+            {
+                float drive:angular:physics:targetPosition = -17.5
+            }
+
+            over "J2_elbow"
+            {
+                float drive:angular:physics:targetPosition = 102.5
+            }
+
+            over "J3_wrist"
+            {
+                float drive:angular:physics:targetPosition = -85
+            }
+
+            over "J4_roll"
+            {
+                float drive:angular:physics:targetPosition = 0
+            }
+        }
+    }
+
+    over "Records"
+    {
+        over "Record0"
+        {
+            matrix4d xformOp:transform = ( (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 1, 0), (-0.42, 0.055, -0.02, 1) )
+        }
+    }
+
+    over "Lights"
+    {
+        over "Dome"
+        {
+            float inputs:intensity = 1000
+        }
+
+        over "Key"
+        {
+            float inputs:intensity = 3000
+        }
+    }
+}
+

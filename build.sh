@@ -9,6 +9,7 @@ cd "$(dirname "$0")"
 .venv/bin/python src/build_assets.py
 .venv/bin/python src/build_stage.py     # static layout
 .venv/bin/python src/choreograph.py     # animation on top (arm, handoff, spin)
+.venv/bin/python src/isaac_prep.py      # stage_isaac.usda + joint-limit/loop checks
 .venv/bin/python src/render.py "$@"
 
 echo "done -> renders/turntable.gif"

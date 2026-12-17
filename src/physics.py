@@ -13,7 +13,7 @@ Each link is a rigid body; each joint connects two consecutive links.
 
 from __future__ import annotations
 
-from pxr import Usd, UsdPhysics, Sdf, Gf
+from pxr import Usd, UsdGeom, UsdPhysics, Sdf, Gf
 
 
 def make_articulation_root(prim: Usd.Prim) -> None:
@@ -21,19 +21,30 @@ def make_articulation_root(prim: Usd.Prim) -> None:
     UsdPhysics.ArticulationRootAPI.Apply(prim)
 
 
-def make_rigid_body(prim: Usd.Prim, *, mass: float = 0.5,
-                    kinematic: bool = False) -> None:
-    """Make a prim a dynamic rigid body with a mass and a collider.
+def make_rigid_body(prim: Usd.Prim, *, mass: float = 0.5) -> None:
+    """Make a prim a dynamic rigid body with a mass.
 
-    `kinematic=True` is used for the base: it's part of the body set but not driven
-    by forces (it's pinned). Implicit gprims (cube/cylinder) get collision directly.
+    Colliders are added separately (`add_link_colliders`): CollisionAPI belongs on
+    the gprims that carry the shape, not on the link Xform. The base is NOT made
+    kinematic: PhysX articulations can't contain kinematic links — the base is
+    pinned by its fixed joint to the world instead.
     """
-    rb = UsdPhysics.RigidBodyAPI.Apply(prim)
-    if kinematic:
-        rb.CreateKinematicEnabledAttr(True)
+    UsdPhysics.RigidBodyAPI.Apply(prim)
     m = UsdPhysics.MassAPI.Apply(prim)
     m.CreateMassAttr(mass)
-    UsdPhysics.CollisionAPI.Apply(prim)
+
+
+def add_link_colliders(stage: Usd.Stage) -> None:
+    """Give every rigid body colliders on the gprims it owns (gprims whose nearest
+    rigid-body ancestor is that body). PhysX derives each link's inertia from these."""
+    for prim in stage.Traverse():
+        if not prim.IsA(UsdGeom.Gprim):
+            continue
+        owner = prim.GetParent()
+        while owner and not owner.HasAPI(UsdPhysics.RigidBodyAPI):
+            owner = owner.GetParent()
+        if owner:
+            UsdPhysics.CollisionAPI.Apply(prim)
 
 
 def _set_bodies(joint, body0: str, body1: str) -> None:

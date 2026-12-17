@@ -10,8 +10,9 @@ Built in checkpointed phases:
 1. **Turntable** — a record spins on the platter; the tonearm swings in. ✅
 2. **Robot arm** — a sim-ready `UsdPhysics` articulation picks a record from the crate
    and places it on the platter (with a baked "grasp handoff"). ✅
-3. **Flip** — the arm flips the record to side B (variant sets). _(next)_
-4. **Full loop** — references/instancing/sublayers + a pick-and-place state machine.
+3. **Flip** — the arm flips the record to side B (variant sets). ✅
+4. **Full loop** — the record returns to the crate so the animation loops seamlessly. ✅
+5. **Isaac Sim** — the same scene, with PhysX driving the arm. ✅ (see below)
 
 ## Setup (macOS)
 
@@ -38,6 +39,7 @@ The pipeline, if you want to run steps individually:
 | Assets | `src/build_assets.py` | `assets/{turntable,record,arm,crate}.usda` |
 | Static layout | `src/build_stage.py` | `stage.usda` (references, camera, lights) |
 | Animation | `src/choreograph.py` | time samples: arm joints, record handoff, spin |
+| Sim layer | `src/isaac_prep.py` | `stage_isaac.usda` (+ joint-limit / loop checks) |
 | Render | `src/render.py` | `renders/turntable.gif` (+ frames) |
 
 Inspect the composed scene as text with `usdcat stage.usda`, or validate with
@@ -52,3 +54,13 @@ Inspect the composed scene as text with `usdcat stage.usda`, or validate with
 - `src/build_stage.py` — assembles the static scene
 - `src/choreograph.py` — animates the arm and bakes the record handoff
 - `src/render.py` — `usdrecord` + Pillow → image sequence and GIF
+- `src/isaac_prep.py` — the simulation layer + baked-trajectory reader (pure `pxr`)
+- `isaac/run_cell.py` — Isaac Sim runner: PhysX articulation driven by the choreography
+
+## Isaac Sim
+
+See [isaac/README.md](isaac/README.md). In short, on an RTX machine:
+
+```bash
+./python.sh /path/to/usd-record-player/isaac/run_cell.py --livestream
+```

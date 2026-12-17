@@ -149,7 +149,7 @@ def build_arm(path: str) -> None:
     h.add_disc(stage, "/Arm/Base/Post", radius=0.045, height=spec.POST_HEIGHT,
                translate=(0, spec.POST_HEIGHT / 2, 0),
                color=(0.2, 0.2, 0.22), roughness=0.5)
-    phys.make_rigid_body(base.GetPrim(), mass=8.0, kinematic=True)
+    phys.make_rigid_body(base.GetPrim(), mass=8.0)   # pinned by BaseFix
 
     # J0 yaw (Y) — Yoke at the top of the post.
     _joint_link(stage, "/Arm/Base/Yoke", translate=(0, spec.POST_HEIGHT, 0),
@@ -218,6 +218,7 @@ def build_arm(path: str) -> None:
     phys.add_revolute_joint(stage, J + "/J4_roll", body0=b_gr, body1=gpath + "/Roll",
                             axis="Z", local_pos0=(0, 0, 0.03),
                             lower=-200, upper=200)
+    phys.add_link_colliders(stage)
 
     stage.GetRootLayer().Save()
     print("wrote", path)

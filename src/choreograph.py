@@ -71,7 +71,7 @@ KEYS = [
 ]
 PICK1, PLACE1, PICK2, PLACE2, PICK3, PLACE3 = 40, 112, 208, 268, 368, 448
 FLIP1 = (224, 250)      # roll 0 -> 180  (to side B)
-FLIP2 = (386, 412)      # roll 180 -> 360 (back to side A)
+FLIP2 = (386, 412)      # roll 180 -> 0   (back to side A, unwinding)
 
 
 def set_pose(stage, pose, time=Usd.TimeCode.Default()):
@@ -147,11 +147,12 @@ def author():
     for t, key in KEYS:
         set_pose(stage, poses[key], time=Usd.TimeCode(t))
 
-    # the flip is the wrist roll: 0 (side A) -> 180 (side B, during carry 2) -> 360
-    # (back to side A, during the return carry). 360 == 0 visually, so it loops.
+    # the flip is the wrist roll: 0 (side A) -> 180 (side B) -> back to 0 (side A).
+    # It UNWINDS rather than continuing to 360: the J4 joint is limited to +-200 deg,
+    # which a pure-FK rig ignores but PhysX enforces (like a real robot's cabling).
     roll = stage.GetPrimAtPath(ROLL_PATH).GetAttribute(ROLL_ATTR)
     for t, v in [(1, 0), (FLIP1[0], 0), (FLIP1[1], 180),
-                 (FLIP2[0], 180), (FLIP2[1], 360), (480, 360)]:
+                 (FLIP2[0], 180), (FLIP2[1], 0), (480, 0)]:
         roll.Set(float(v), Usd.TimeCode(t))
 
     # platter: 12 whole turns across the shot, so it ends where it started.
