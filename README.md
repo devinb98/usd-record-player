@@ -41,6 +41,10 @@ The pipeline, if you want to run steps individually:
 | Animation | `src/choreograph.py` | time samples: arm joints, record handoff, spin |
 | Sim layer | `src/isaac_prep.py` | `stage_isaac.usda` (+ joint-limit / loop checks) |
 | Render | `src/render.py` | `renders/turntable.gif` (+ frames) |
+| Package | `src/export_usdz.py` | `renders/turntable.usdz` (flattened, ARKit-valid) |
+
+Open `renders/turntable.usdz` in Finder (space bar) or AirDrop it to an iPhone to see
+the animation in AR Quick Look.
 
 Inspect the composed scene as text with `usdcat stage.usda`, or validate with
 `usdchecker stage.usda`.
@@ -54,6 +58,7 @@ Inspect the composed scene as text with `usdcat stage.usda`, or validate with
 - `src/build_stage.py` — assembles the static scene
 - `src/choreograph.py` — animates the arm and bakes the record handoff
 - `src/render.py` — `usdrecord` + Pillow → image sequence and GIF
+- `src/export_usdz.py` — flattens the stage into an animated USDZ for AR Quick Look
 - `src/isaac_prep.py` — the simulation layer + baked-trajectory reader (pure `pxr`)
 - `isaac/run_cell.py` — Isaac Sim runner: PhysX articulation driven by the choreography
 
